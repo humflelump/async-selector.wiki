@@ -55,6 +55,36 @@ const employees = createAsyncSelector(params, [getSearchText]);
 
 console.log('Employees: ', employees(store.getState()));
 ```
+When you call the new selector there are three types of values it could return, depending on the status of the promise.
+
+```
+// Request in progress
+{
+  value: [],
+  previous: ['Steve Miller'], // This value is the just the result of the last promise resolution or undefined if it was never resolved
+  isWaiting: true,
+  isResolved: false,
+  isRejected: false,
+}
+
+// Promise Resolved
+{
+  value: ['Mark'],
+  previous: ['Steve Miller'],
+  isWaiting: false,
+  isResolved: true,
+  isRejected: false,
+}
+
+// Promise Rejected
+{
+  value: 'Search Text too long',
+  previous: ['Steve Miller'],
+  isWaiting: false,
+  isResolved: false,
+  isRejected: true,
+}
+```
 
 
 
