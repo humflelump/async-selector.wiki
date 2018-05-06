@@ -22,7 +22,8 @@ Wouldn't it be awesome to be able treat data in database the same way you treat 
 # Example Usage
 This library consists of a single function called 'createAsyncSelector'.
 
-`import createAsyncSelector from '../src/index'
+`
+import createAsyncSelector from '../src/index'
 
 test('Test randomFunction', () => {
   expect(typeof createAsyncSelector === 'function');
@@ -54,7 +55,8 @@ const params = {
   onCancel: (promise, searchText) => console.log(promise),
 }
 
-const employees = createAsyncSelector(params, [getSearchText]);`
+const employees = createAsyncSelector(params, [getSearchText]);
+`
 
 
 
