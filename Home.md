@@ -10,11 +10,51 @@ A normal (naive) approach to handling fetching data from a database in redux wou
 ### Problems
 This way has many common problem that just about everybody has experienced
 - An old request could potential overwrite the data of a newer request if you don't handle that edge case.
-- During the time between the request being sent and the response received, you are rendering stale data, unless you write extra code.
-- Having many variables in state and associated actions/reducers for the query state is a lot of redundant, tedious code
-- If you have requests that depend on previous responses, this could result in callback hell and/or difficulty in reuse of the response data.
-- There is no guarantee that multiple duplicate requests will be made.
-- Sending queries in response to user actions can result in brittle code and isn't really in the spirit of redux/reselect (Unless its actually necessary)
+- During the time between the request being sent and the response received, you might be rendering stale data.
+- Having many variables in state and associated actions/reducers for the query status is a lot of redundant, tedious code
+- If you have requests that depend on previous responses, this could result in callback hell and/or difficulty in reuse of the first response's data.
+- There is no guarantee that multiple duplicate requests won't be made.
+- Sending queries in response to user actions can result in brittle code and isn't really in the spirit of redux/reselect (Unless it's actually necessary)
+
+# Async selectors to the rescue!
+Wouldn't it be awesome to be able treat data in database the same way you treat data in the local state? Well actually you can (almost)! An async selector is just like a normal selector except you pass in a function that returns a promise. Until the promise resolves, the selector returns a default value. But once it resolves, it returns the result of the promise. Any stale promises are automatically cancelled so you will always see up-to-date data.
+
+# Example Usage
+This library consists of a single function called 'createAsyncSelector'.
+
+`import createAsyncSelector from '../src/index'
+
+test('Test randomFunction', () => {
+  expect(typeof createAsyncSelector === 'function');
+});
+
+import createAsyncSelector from 'async-selector'
+
+const getSearchText = state => state.searchText;
+
+const getEmployees = (searchText) => {
+  //Your real request code goes here. This is just for example.
+  return new Promise((resolve, reject) => {
+    const database = ['Mark Metzger', 'Steve Miller'];
+    setTimout(() => {
+      if (searchText.length > 50) {
+        reject('Search Text too long');
+      } else {
+        resolve(database.filter(name => searchText.includes(name)));
+      }
+    }, 1000)
+  });
+}
+
+const params = {
+  sync: (searchText) => [],
+  async: getEmployees,
+  onResolve: (employees, searchText) => console.log(employees),
+  onResolve: (error, searchText) => console.log(error),
+  onCancel: (promise, searchText) => console.log(promise),
+}
+
+const employees = createAsyncSelector(params, [getSearchText]);`
 
 
 
