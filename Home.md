@@ -22,7 +22,7 @@ Wouldn't it be awesome to be able treat data in database the same way you treat 
 # Example Usage
 This library consists of a single function called 'createAsyncSelector'.
 
-`
+```
 import createAsyncSelector from '../src/index'
 
 test('Test randomFunction', () => {
@@ -56,7 +56,7 @@ const params = {
 }
 
 const employees = createAsyncSelector(params, [getSearchText]);
-`
+```
 
 
 
