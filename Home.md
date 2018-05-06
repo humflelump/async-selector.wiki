@@ -103,4 +103,21 @@ const params = {
   onCancel: (promise, searchText) => console.log(promise),
 }
 ```
+### Chaining async calls
+A very powerful feature of using selectors for async calls is the ability to elegantly create a dependency graph just like you would with normal selectors. The only issue is that the selector another selector is dependent on may be in the "isWaiting" state and the value is useless. This is where the "shouldUseAsync" function is useful. With it, you can make the selector not make async calls unless the inputs are valid.
+
+```
+// ....
+const employees = createAsyncSelector(params, [getSearchText]);
+
+const params2 = {
+  sync: (employees) => [],
+  async: getAgesForEmployees,
+  onResolve: (ages, employees) => store.dispatch(triggerRerender()),
+  onReject: (error, employees) => console.log(error),
+  onCancel: (promise, employees) => console.log(promise),
+  shouldUseAsync: (employees) => employees.isResolved === true,
+}
+const employeeAges = createAsyncSelector(params2, [employees]);
+```
 
