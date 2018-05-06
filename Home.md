@@ -47,7 +47,7 @@ const params = {
   sync: (searchText) => [],
   async: getEmployees,
   onResolve: (employees, searchText) => console.log(employees),
-  onResolve: (error, searchText) => console.log(error),
+  onReject: (error, searchText) => console.log(error),
   onCancel: (promise, searchText) => console.log(promise),
 }
 
@@ -85,7 +85,22 @@ When you call the new selector there are three types of values it could return, 
   isRejected: true,
 }
 ```
+### Usage in redux
+An serious problem with the above code is that when the promise resolves, the app doesn't re-render to show the new data. Instead of simply logging the employees in the onResolve callback, we need to dispatch an action to tell the app to re-render and call the selector. This is a bit of a hack because nothing in the state was changed. One thing to make sure of is the action that is called action changes state in some way or a re-render event won't be triggered. Another thing to be careful of is recursion resulting from the action causing the inputs of the selector to change.
 
+```
+const triggerRerender = () => {
+    return {
+        type: 'RERENDER_APP',
+    };
+};
 
-
+const params = {
+  sync: (searchText) => [],
+  async: getEmployees,
+  onResolve: (employees, searchText) => store.dispatch(triggerRerender()),
+  onReject: (error, searchText) => console.log(error),
+  onCancel: (promise, searchText) => console.log(promise),
+}
+```
 
