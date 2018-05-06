@@ -20,21 +20,17 @@ This way has many common problem that just about everybody has experienced
 Wouldn't it be awesome to be able treat data in database the same way you treat data in the local state? Well actually you can (almost)! An async selector is just like a normal selector except you pass in a function that returns a promise. Until the promise resolves, the selector returns a default value. But once it resolves, it returns the result of the promise. Any stale promises are automatically cancelled so you will always see up-to-date data.
 
 # Example Usage
-This library consists of a single function called 'createAsyncSelector'.
+Here is a basic usage example:
 
 ```
-import createAsyncSelector from '../src/index'
-
-test('Test randomFunction', () => {
-  expect(typeof createAsyncSelector === 'function');
-});
-
 import createAsyncSelector from 'async-selector'
+import { store } from './index' // get store somehow
 
+// searchText might be a value in some textfield
 const getSearchText = state => state.searchText;
 
+// Your real request code goes here. This is just for example.
 const getEmployees = (searchText) => {
-  //Your real request code goes here. This is just for example.
   return new Promise((resolve, reject) => {
     const database = ['Mark Metzger', 'Steve Miller'];
     setTimout(() => {
@@ -56,6 +52,8 @@ const params = {
 }
 
 const employees = createAsyncSelector(params, [getSearchText]);
+
+console.log('Employees: ', employees(store.getState()));
 ```
 
 
