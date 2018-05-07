@@ -120,4 +120,57 @@ const params2 = {
 }
 const employeeAges = createAsyncSelector(params2, [employees]);
 ```
-
+# Documentation
+createAsyncSelector takes in two arguments: 
+```
+function createAsyncSelector(params, ...selectors) -> obj
+```
+It outputs an object with the following form:
+```
+{
+  value: Either the resolved value, rejected value, or the output of "sync",
+  previous: The previously resolved value (useful when you don't want to render the output of "sync"),
+  isWaiting: true if the promise is not resolved or rejected and the value is from the "sync" function,
+  isResolved: true if the value is the resolved value,
+  isRejected: true if the value is the rejected value,
+}
+```
+## selectors
+Each selector is a function that takes in state as its argument just like in reselect. It memoizes its results so the only way for it to return a different value for the same inputs is if it contained a promise that was resolved.
+## params
+params is an object
+### params.sync (Required)
+```
+function sync(...selectorResults) -> any
+```
+sync is a function that takes as input all the selectors evaluated using state. It is usually used to simply return some default value like an empty list.
+### params.async (Required)
+```
+function async(...selectorResults) -> promise
+```
+async is a function that takes as input all the selectors evaluated using state and returns a promise. The promise should always either resolve or reject.
+### params.onResolve
+```
+function onResolve(resolvedValue, ...selectorResults) -> void
+```
+This is a callback function that takes in theresolved value of the promise and the selector results
+### params.onReject
+```
+function onReject(rejectedValue, ...selectorResults) -> void
+```
+This is a callback function that takes in the rejected value of the promise and the selector results
+### params.onCancel
+```
+function onCancel(cancelledPromise, ...selectorResults) -> void
+```
+This is a callback function that takes in the cancelled promise and the selector results. A promise is cancelled when a new promise is created before the old one is resolved or rejected.
+### params.shouldUseAsync
+```
+function shouldUseAsync(...selectorResults) -> bool
+```
+This function can be used to stop the creation of a new promise if the inputs are invalid. It takes in the selectorResults and should output true or false
+### params.omitStatus
+```
+omitStatus: bool
+```
+This is a convenience variable. If it is set to true, the selector will only output a value not the entire object.
