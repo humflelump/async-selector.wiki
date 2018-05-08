@@ -150,7 +150,10 @@ It outputs an object with the following form:
 }
 ```
 ## selectors
-Each selector is a function that takes in state as its argument just like in reselect. It memoizes its results so the only way for it to return a different value for the same inputs is if it contained a promise that was resolved.
+Each selector is a function that takes in state as its argument just like in reselect. It memoizes its results so the only way for it to return a different value for the same inputs is if it contained a promise that was resolved. An async selector is only different from a normal selector in that you can pass in "forceUpdate" bool as the second parameter to force a promise to be made.
+```
+function selector(state, forceUpdate=false) -> any
+```
 ## params
 params is an object
 ### params.sync (Required)
