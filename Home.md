@@ -132,9 +132,10 @@ function buttonClicked() {
 
 By passing true as the second parameter of the selector, the selector will be called as if the inputs changed thus automatically creating a new promise.
 
-```
+
 # Documentation
 createAsyncSelector takes in two arguments: 
+
 ```
 function createAsyncSelector(params, ...selectors) -> obj
 ```
