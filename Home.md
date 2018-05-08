@@ -119,6 +119,18 @@ const params2 = {
   shouldUseAsync: (employees) => employees.isResolved === true,
 }
 const employeeAges = createAsyncSelector(params2, [employees]);
+
+### Handling stateful APIs
+Generally, a basic assumption of a selector is the function is pure - the inputs fully determine the output. Unfortunately, that is an assumption can't always be made when querying a database. For example, you might have a button that allows the user to refresh the data if the user is worried the data was changed. Fortunately, this isn't actually a big issue thanks to the "forceUpdate" parameter!
+
+```
+function buttonClicked() {
+  employeeAges(store.getState(), true) // "true" indicates that the selector should create a new promise regardless of whether the inputs changed
+}
+```
+
+By passing true as the second parameter of the selector, the selector will be called as if the inputs changed thus automatically creating a new promise.
+
 ```
 # Documentation
 createAsyncSelector takes in two arguments: 
