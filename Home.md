@@ -22,7 +22,7 @@ Wouldn't it be awesome to be able treat data in database the same way you treat 
 # Example Usage
 Here is a basic usage example:
 
-```
+```js
 import createAsyncSelector from 'async-selector'
 import { store } from './index' // get store somehow
 
