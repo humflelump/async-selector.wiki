@@ -8,10 +8,10 @@ A normal (naive) approach to handling fetching data from a database in redux wou
 - handle a promise resolution by populating state with the new data
 
 ### Problems
-This way has many common problem that just about everybody has experienced
+This way has many common problems that just about everybody has experienced.
 - An old request could potential overwrite the data of a newer request if you don't handle that edge case.
 - During the time between the request being sent and the response received, you might be rendering stale data.
-- Having many variables in state and associated actions/reducers for the query status is a lot of redundant, tedious code
+- Having many variables in state and associated actions/reducers for the query status is a lot of redundant, tedious code.
 - If you have requests that depend on previous responses, this could result in callback hell and/or difficulty in reuse of the first response's data.
 - There is no guarantee that multiple duplicate requests won't be made.
 - Sending queries in response to user actions can result in brittle code and isn't really in the spirit of redux/reselect (Unless it's actually necessary). For example, if you call a function in a server based on many user inputs, you will have to write code to send a query for every input field.
@@ -154,7 +154,7 @@ createAsyncSelector takes in two arguments:
 function createAsyncSelector(params, ...selectors) -> obj
 ```
 It outputs an object with the following form:
-```js
+```
 {
   value: Either the resolved value, rejected value, or the output of "sync",
   previous: The previously resolved value (useful when you don't want to render the output of "sync"),
