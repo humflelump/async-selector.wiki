@@ -70,7 +70,7 @@ When you call the new selector there are three types of values it could return, 
 // Promise Resolved
 {
   value: ['Mark'],
-  previous: ['Steve Miller'],
+  previous: ['Mark'], // when resolved, previous always equals value
   isWaiting: false,
   isResolved: true,
   isRejected: false,
@@ -86,7 +86,7 @@ When you call the new selector there are three types of values it could return, 
 }
 ```
 ### Usage in redux
-An serious problem with the above code is that when the promise resolves, the app doesn't re-render to show the new data. Instead of simply logging the employees in the onResolve callback, we need to dispatch an action to tell the app to re-render and call the selector. This is a bit of a hack because nothing in the state was changed. One thing to make sure of is the action that is called action changes state in some way or a re-render event won't be triggered. Another thing to be careful of is recursion resulting from the action causing the inputs of the selector to change.
+A serious problem with the above code is that when the promise resolves, the app doesn't re-render to show the new data. Instead of simply logging the employees in the onResolve callback, we need to dispatch an action to tell the app to re-render and call the selector. This is a bit of a hack because nothing in the state was changed. One thing to make sure of is that the action changes state in some way or a re-render event won't be triggered. Another thing to be careful to avoid is recursion resulting from the action causing the inputs of the selector to change.
 
 ```js
 const triggerRerender = () => {
@@ -210,4 +210,4 @@ This is a convenience variable. If it is set to true, the selector will only out
 ```js
 function throttle(func) -> func
 ```
-This function is passed a selector and new version of that function that is recursively called every time the selector is called and the inputs were changed.
+This function is passed a selector and the new version of that function is recursively called every time the selector is called and the inputs were changed.
