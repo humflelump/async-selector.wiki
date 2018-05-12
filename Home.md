@@ -161,7 +161,7 @@ console.log('results:', searchResults(store.getState()).previous || [])
 ```
 
 ### Usage across multiple instances of a component
-Just like in reselect, an async selector can takes in two variables (for example, global state and component props). Reselect has examples of this [here](https://github.com/reduxjs/reselect#selectorstodoselectorsjs-1).
+Just like in reselect, an async selector can take in two variables (for example, global state and component props). Reselect has examples of this [here](https://github.com/reduxjs/reselect#selectorstodoselectorsjs-1).
 
 # Documentation
 createAsyncSelector takes in two arguments: 
