@@ -12,7 +12,13 @@ But no need to stop there. Let's say we have a more complicated app. Let's say w
 
 Now to show why async selectors come in. Lets say the calculation needs to be moved to the server for an number of reasons. How do you handle it? If you are using redux-saga (for example), you might listen to all the actions that could effect any of the variables that are used to construct the HTTP request. But here is the problem. The actions that could change state variables could easily change at any time as the app evolves. The state variables that are needed to construct the query could too. Maybe later, you need to pass in the gender of the user. So we are effectively writing code that is dependent on the _implementation details_ of the computation. That is basically the definition of brittle code.
 
-If the code is inherently simple with low levels of abstraction, the importance of async selectors may not be obvious (but they do eliminate some boilerplate at least!). But if you have a complex app with long chains of selectors and need to implement save/reload and undo/redo, and involve a lot of asynchronous code, async selectors become critical.
+If the code is inherently simple with low levels of abstraction, the importance of async selectors may not be obvious (but they do eliminate some boilerplate at least!). But if you have a complex app with long chains of selectors and/or need to implement save/reload and undo/redo, and it involves a lot of asynchronous code (like most apps do), then async selectors become critical.
+
+### Limitations of async selectors
+
+Put simply, you shouldn't try to use async selectors for everything for the same reasons you can't use reselect selectors for everything. Let's say the computation shouldn't be done every time the user changes an input field but rather when the user clicks a button. Now the computation is actually triggered by a specific action and the resultant data is NOT a function of what's in the input fields. An action-based solution like a reducer or a saga is the correct tool for the job.
+
+There are some gray areas where it isn't 100% certain what the best approach is. An example is when you have a complex cache or load some data and then edit it. But most of the time the correct choice is pretty black-and-white given the requirements of the project.
 
 
 
