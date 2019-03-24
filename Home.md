@@ -52,16 +52,15 @@ const params = {
 }
 
 const employees = createAsyncSelector(params, [getSearchText]);
+console.log(employees(store.getState()));
 
-console.log('Employees: ', employees(store.getState()));
-//Employees: 
-//{
-//  value: [],
-//  previous: undefined,
-//  isWaiting: true,
-//  isResolved: false,
-//  isRejected: false,
-//}
+// {
+//   value: [],
+//   previous: undefined,
+//   isWaiting: true,
+//   isResolved: false,
+//   isRejected: false,
+// }
 ```
 When you call the new selector there are three types of values it could return, depending on the status of the promise.
 
@@ -152,6 +151,7 @@ const getSearchText = state => state.searchText;
 
 const getSearchResponse = createCustomAsyncSelector({
   async: getSearchResults,
+  id: 'getSearchResponse', // id is so we can easily look up the result in state
 }, [getSearchText]);
 
 export const searchResults = createSelector(
@@ -169,12 +169,8 @@ export const searchResultsErrorMessage = createSelector(
 // If creating 3 separate selectors for each of the 3 states seems boilerplate-y
 // feel free have this logic in './custom-async-selector' to avoid duplicate code
 ```
-
-
-
 ### Chaining async calls
-A very powerful feature of using selectors for async calls is the ability to elegantly create a dependency graph just like you would with normal selectors. The only issue is that the selector another selector is dependent on may be in the "isWaiting" state and the value is useless. This is where the "shouldUseAsync" function is useful. With it, you can make the selector not make async calls unless the inputs are valid.
-
+A very powerful feature of using selectors for async calls is the ability to elegantly create a dependency graph just like you would with normal selectors. The only issue is that the selector may be in the "isWaiting" state and the value is useless. This is where the "shouldUseAsync" function is useful. With it, you can make the selector not make async calls unless the inputs are valid.
 ```js
 // ....
 const employees = createAsyncSelector(params, [getSearchText]);
@@ -189,7 +185,6 @@ console.log('Ages:', employeeAges(store.getState()))
 ```
 ### Throttling queries
 Often, you don't want to send queries too frequently. For example, if the user is typing into a textfield, you might only want to send a query after the user finished, so as to not spam the API. To solve this, you can use the "throttle" parameter.
-
 ```js
 import { debounce } from 'lodash';
 
