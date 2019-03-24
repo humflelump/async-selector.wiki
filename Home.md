@@ -378,3 +378,48 @@ export function createCustomAsyncSelector(params, ...selectors) {
   }, ...selectors);
 }
 ```
+### Handling boilerplate
+A common thing you want to do is render a loading message or an error message depending on the status of the request. You could simply pass the results of the async selector directly into the component. This may not be ideal because it tightly couples the component to the async-selector package. The other option is to create 3 selectors (results, isWaiting, errorMessage) for every async selector. This is better but can result in a lot of boilerplate. We can make a helper function to reduce this boilerplate.
+```js
+import createAsyncSelector from 'async-selector';
+import { store } from './store'
+
+const rerender = (data, id='n/a') => {
+  store.dispatch({
+    type: 'RERENDER_APP',
+    key: id,
+    value: data,
+  });
+})
+
+export function createCustomAsyncSelector(params, ...selectors) {
+  const asyncSelector = createAsyncSelector({
+    onResolve: result => rerender(result, params.id),
+    onReject: error => rerender(String(error), params.id),
+    ...params,
+  }, ...selectors);
+
+  const isWaiting = createSelector(
+    [asyncSelector], d => d.isWaiting
+  );
+
+  const errorMessage = createSelector(
+    [asyncSelector], d => d.isRejected ? String(d.value) : null
+  );
+
+  const results = createSelector(
+    [asyncSelector], d => d.isResolved ? d.value : params.defaultValue
+  );
+
+  return [results, isWaiting, errorMessage];
+}
+
+// example usage
+export const [
+  searchResults,
+  searchInProgress,
+  searchError,
+] = createCustomAsyncSelector({
+  async: api.getSearchResults,
+}, [state => state.searchText])
+```
