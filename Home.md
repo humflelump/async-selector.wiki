@@ -363,7 +363,6 @@ import createAsyncSelector from 'async-selector';
 import { store } from './store'
 import { throttle } from 'lodash';
 
-// You could optionally throttle re-render events here.
 const rerender = throttle((data, id='n/a') => {
   store.dispatch({
     type: 'RERENDER_APP',
