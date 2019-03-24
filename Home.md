@@ -292,11 +292,13 @@ A very cool thing is the ability to throttle computationally expensive selectors
 ```js
 import createAsyncSelector from 'async-selector';
 import { createSelector } from 'reselect';
+import { store, triggerRerender } from './somewhere';
 
 export function throttleSelector(selector, throttleFunc) {
   const asyncSelector = createAsyncSelector({
     async: val => new Promise(res => res(val)),
     throttle: throttleFunc,
+    onResolve: () => store.dispatch(triggerRerender()),
   }, [selector]);
  
   return createSelector(
