@@ -17,25 +17,7 @@ On that note, here are some concrete examples of problems async-selector solves:
 - **Allows debouncing/throttling of expensive selectors.** This is extremely useful because the alternative is debouncing the actions themselves or making extra state variables which can result in extremely brittle, buggy code. A common use case would be calculations performed during zoom events.
 - **Prevents over-rendering when a page loads.** In some complex apps, you make many queries when the page loads to construct the page. You can easily batch these re-render events which can improve performance on slower devices.
 - **Avoids over-use of component lifecycle methods.** Ideally, React components are just functions of props and don't contain any logic other that needed for rendering the UI. Initializing data fetches onComponentDidMount is a brittle anti-pattern than can avoided with async selectors.
-
-# What It solves
-A normal (naive) approach to handling fetching data from a database in redux would be:
-- Initiate a request in response to some event (app loaded, component mounted, search text changed, etc).
-- dispatch an action to change a variable in state so you can render a loading message.
-- handle a promise rejection in a similar way.
-- handle a promise resolution by populating state with the new data.
-
-### Problems
-This way has many common problems that just about everybody has experienced.
-- An old request could potential overwrite the data of a newer request if you don't handle that edge case.
-- During the time between the request being sent and the response received, you might be rendering stale data. In some cases, this can be a dangerous bug.
-- Having many state variables/actions/reducers/etc for every query is a lot of redundant, tedious code.
-- If you have requests that depend on previous responses, this could result in callback hell and/or difficulty in future reuse of the first response's data.
-- There is no guarantee that multiple duplicate requests won't be made.
-- Sending queries in response to user actions can result in brittle code and isn't really in the spirit of redux/reselect. For example, if you call a function in a server that uses many user inputs, you will have to write code to send a query for every input field. This scales poorly with the complexity of your application.
-
-# Async selectors to the rescue!
-Wouldn't it be awesome to be able treat data in database the same way you treat data in the local state? Well actually you can (almost)! An async selector is just like a normal selector except you pass in a function that returns a promise. Until the promise resolves, the selector returns a default value. But once it resolves, it returns the result of the promise. Any stale promises are automatically cancelled so you will always see up-to-date data.
+- **Allows seamless movement of code from the client to the server.** If, for example, you need to move an algorithm off the client because it is too computationally expensive, all you have to do is swap the reselect selector with an async selector. No far-reaching changes are necessary.
 
 # Example Usage
 Here is a basic usage example:
