@@ -93,6 +93,7 @@ When you call the new selector there are three types of values it could return, 
   isRejected: true,
 }
 ```
+### Example of real usage
 An important thing missing in the example above is a way to re-render the app with the new data when the promise resolves. Let's create a new action which, by convention, will do nothing other than trigger a re-render. You will need to have this new "RERENDER_APP" action handled in your reducer. How you choose to handle it is up to you, but it is important a reference to a new state object is returned so everything is correctly re-rendered. Here is an example of how you might handle it. It logs the current state of the async selector for debugging convenience.
 ```js
 import { combineReducers, createStore } from 'redux'
