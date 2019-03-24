@@ -311,3 +311,48 @@ export function throttleSelector(selector, throttleFunc) {
   );
 }
 ```
+###Handling custom caching
+To handle custom caching, you should simply handle the caching logic in your async function. A problem you may have is that even if the data is in memory, a promise will need to be resolved and re-render action will be dispatched. In most cases, this is such a small issue that it isn't worth worrying about. But you can avoid this extra re-render action by following this pattern.
+```js
+import api from './api'
+import createAsyncSelector from 'async-selector';
+import { createSelector } from 'reselect';
+import { store, triggerRerender } from './somewhere';
+
+const getSearchText = state => state.searchText;
+
+const isCached = createSelector(
+  [getSearchText], text => api.isInCache(text)
+);
+
+const resultsFromCache = createSelector(
+  [isCached, getSearchText], (isCached, text) => {
+    if (!isCached) return undefined;
+    return api.getFromCache(text);
+  }
+);
+
+const searchResultsAsyncSelector = createAsyncSelector({
+  shouldUseAsync: (text, isCached) => !isCached,
+  async: text => api.getResults(text),
+  onResolve: () => store.dispatch(triggerRerender()),
+}, [getSearchText, isCached]);
+
+export const searchResults = createSelector(
+  [searchResultsAsyncSelector, isCached, resultsFromCache]
+  (resp, isCached, cachedResults) => {
+    if (isCached) return cachedResults;
+    return resp.isResolved ? resp.value : [];
+  }
+);
+
+export const isWaiting = createSelector(
+  [searchResultsAsyncSelector, isCached]
+  (resp, isCached, cachedResults) => {
+    if (isCached) return false;
+    return resp.isWaiting;
+  }
+);
+
+// If this is a common issue, you can put this logic into a helper function.
+```
