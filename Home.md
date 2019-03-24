@@ -54,6 +54,14 @@ const params = {
 const employees = createAsyncSelector(params, [getSearchText]);
 
 console.log('Employees: ', employees(store.getState()));
+//Employees: 
+//{
+//  value: [],
+//  previous: undefined,
+//  isWaiting: true,
+//  isResolved: false,
+//  isRejected: false,
+//}
 ```
 When you call the new selector there are three types of values it could return, depending on the status of the promise.
 
