@@ -421,5 +421,7 @@ export const [
   searchError,
 ] = createCustomAsyncSelector({
   async: api.getSearchResults,
+  id: 'search',
+  defaultValue: [],
 }, [state => state.searchText])
 ```
