@@ -93,25 +93,7 @@ When you call the new selector there are three types of values it could return, 
   isRejected: true,
 }
 ```
-### Usage in redux
-A serious problem with the above code is that when the promise resolves, the app doesn't re-render to show the new data. Instead of simply logging the employees in the onResolve callback, we need to dispatch an action to tell the app to re-render and call the selector and get the new value. This is a bit of a hack because nothing in the state was changed. One thing to make sure of is that the action changes state in some way or a re-render event won't be triggered. Another thing to be careful to avoid is recursion resulting from the action causing the inputs of the selector to change.
-
-```js
-const triggerRerender = () => {
-    return {
-        type: 'RERENDER_APP',
-    };
-};
-
-const params = {
-  sync: (searchText) => [],
-  async: getEmployees,
-  onResolve: (employees, searchText) => store.dispatch(triggerRerender()),
-  onReject: (error, searchText) => console.log(error),
-  onCancel: (promise, searchText) => console.log(promise),
-}
-```
-You will need to have the "RERENDER_APP" action handled in your reducer. How you choose to handle it is up to you, but it is important a reference to a new state is returned so everything is correctly re-rendered. Here is an example of you might handle it.
+An important thing missing in the example above is a way to re-render the app with the new data when the promise resolves. Let's create a new action which, by convention, will do nothing other than trigger a re-render. You will need to have this new "RERENDER_APP" action handled in your reducer. How you choose to handle it is up to you, but it is important a reference to a new state is returned so everything is correctly re-rendered. Here is an example of you might handle it. It logs the current state of the async selector for debugging convenience.
 ```js
 import { combineReducers, createStore } from 'redux'
 
@@ -128,7 +110,7 @@ const rootReducer = combineReducers({
 
 export const store = createStore(rootReducer);
 ```
-Duplicating the logic for dispatching a re-render event for onResolve and onReject is not ideal. For this reason, it is recommended you make an async-selector wrapper containing any logic you want all or most of your instances to share. For example, it could look like this.
+Now we need to make sure the onResolve and onReject callbacks actually dispatch that action. Duplicating the logic for dispatching this action for every selector is not ideal. For this reason, it is recommended you make an async-selector wrapper containing any logic you want all or most of your instances to share. For example, it could look like this.
 
 ```js
 import createAsyncSelector from 'async-selector';
@@ -143,22 +125,50 @@ function rerender(data, id='n/a') {
   });
 }
 
-function showErrorMessage(error) {
+// You could optionally show an error popup to the user here
+function rerenderError(error, id='n/a') {
   store.dispatch({
-    type: 'ADD_ERROR_POPUP',
-    message: String(error),
+    type: 'RERENDER_APP',
+    key: id,
+    value: String(error),
   });
 }
 
 export function createCustomAsyncSelector(params, ...selectors) {
   return createAsyncSelector({
-    sync: () => null,
     onResolve: result => rerender(result, params.id),
-    onReject: error => showErrorMessage(error),
+    onReject: error => rerenderError(error, params.id),
     ...params,
   }, ...selectors);
 }
 ```
+Now that all that is setup, here is how you can use your async selector in an actual redux app.
+```js
+import { createCustomAsyncSelector } from './custom-async-selector';
+import { getSearchResults } from './search-api';
+
+const getSearchText = state => state.searchText;
+
+const getSearchResponse = createCustomAsyncSelector({
+  async: getSearchResults,
+}, [getSearchText]);
+
+export const searchResults = createSelector(
+  [getSearchResponse], d => d.isResolved ? d.value : []
+);
+
+export const isWaitingForSearchResults = createSelector(
+  [getSearchResponse], d => d.isWaiting
+)
+
+export const searchResultsErrorMessage = createSelector(
+  [getSearchResponse], d => d.isRejected ? String(d.value) : null
+)
+
+// If creating 3 separate selectors for each of the 3 states seems boilerplate-y
+// feel free have this logic in './custom-async-selector' to avoid duplicate code
+```
+
 
 
 ### Chaining async calls
