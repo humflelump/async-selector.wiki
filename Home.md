@@ -285,7 +285,7 @@ function throttle(func) -> func
 ```
 This function is passed a selector and the new version of that function is recursively called every time the selector is called and the inputs were changed.
 
-#Recipes
+# Recipes
 Here are some patterns to can use to solve common problems
 ### Debouncing/Throttling reselect selectors
 A very cool thing is the ability to throttle computationally expensive selectors. Here's a generic function that accomplishes the task
@@ -311,7 +311,7 @@ export function throttleSelector(selector, throttleFunc) {
   );
 }
 ```
-###Handling custom caching
+### Handling custom caching
 To handle custom caching, you should simply handle the caching logic in your async function. A problem you may have is that even if the data is in memory, a promise will need to be resolved and re-render action will be dispatched. In most cases, this is such a small issue that it isn't worth worrying about. But you can avoid this extra re-render action by following this pattern.
 ```js
 import api from './api'
