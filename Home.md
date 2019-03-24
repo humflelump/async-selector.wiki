@@ -356,3 +356,26 @@ export const isWaiting = createSelector(
 
 // If this is a common issue, you can put this logic into a helper function.
 ```
+### Batching rerender events
+A useful trick is to be able throttle re-render events for performance reasons. This can be safely done without risk of the app behaving incorrectly (but will be generally slightly slower). This is very simple to do in your async selector wrapper.
+```js
+import createAsyncSelector from 'async-selector';
+import { store } from './store'
+import { throttle } from 'lodash';
+
+// You could optionally throttle re-render events here.
+const rerender = throttle((data, id='n/a') => {
+  store.dispatch({
+    type: 'RERENDER_APP',
+    key: id,
+    value: data,
+  });
+}, 100);
+
+export function createCustomAsyncSelector(params, ...selectors) {
+  return createAsyncSelector({
+    onResolve: result => rerender(result, params.id),
+    ...params,
+  }, ...selectors);
+}
+```
