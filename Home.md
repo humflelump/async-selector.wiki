@@ -111,6 +111,24 @@ const params = {
   onCancel: (promise, searchText) => console.log(promise),
 }
 ```
+You will need to have the "RERENDER_APP" action handled in your reducer. How you choose to handle it is up to you, but it is important a reference to a new state is returned so everything is correctly re-rendered. Here is an example of you might handle it.
+```
+import { combineReducers, createStore } from 'redux'
+
+const rootReducer = combineReducers({
+  // Your other sub-reducers go here ...
+
+  AsyncSelectorLog: (state, action) => {
+    if (action.type === 'RERENDER_APP') {
+      return { ...state, [action.key]: action.value };
+    }
+    return state;
+  },
+});
+
+export const store = createStore(rootReducer);
+```
+
 ### Chaining async calls
 A very powerful feature of using selectors for async calls is the ability to elegantly create a dependency graph just like you would with normal selectors. The only issue is that the selector another selector is dependent on may be in the "isWaiting" state and the value is useless. This is where the "shouldUseAsync" function is useful. With it, you can make the selector not make async calls unless the inputs are valid.
 
