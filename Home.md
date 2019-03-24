@@ -223,7 +223,7 @@ Just like in reselect, an async selector can take in two variables (for example,
 createAsyncSelector takes in two arguments: 
 
 ```js
-function createAsyncSelector(params, ...selectors) -> obj
+function createAsyncSelector(params: Object, ...selectors) -> func
 ```
 It outputs an object with the following form:
 ```
@@ -238,12 +238,12 @@ It outputs an object with the following form:
 ## selectors
 Each selector is a function that takes in state (and optionally a second variable) as its argument just like in reselect. It memoizes its results so the only way for it to return a different value for the same inputs is if it contained a promise that was resolved. An async selector is only different from a normal selector in that you can call ".forceUpdate(state)" of state which will automatically create a new promise and return an object in the "isWaiting" state.
 ```js
-function selector(state, ?props) -> object
-selector.forceUpdate(state, ?props) -> object
+function selector(state, ?props) -> any
+selector.forceUpdate(state, ?props) -> any
 ```
 ## params
 params is an object
-### params.sync (Required)
+### params.sync (Optional)
 ```js
 function sync(...selectorResults) -> any
 ```
