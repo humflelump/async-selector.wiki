@@ -284,3 +284,28 @@ This is a convenience variable. If it is set to true, the selector will only out
 function throttle(func) -> func
 ```
 This function is passed a selector and the new version of that function is recursively called every time the selector is called and the inputs were changed.
+
+#Recipes
+Here are some patterns to can use to solve common problems
+### Debouncing/Throttling reselect selectors
+A very cool thing is the ability to throttle computationally expensive selectors. Here's a generic function that accomplishes the task
+```js
+import createAsyncSelector from 'async-selector';
+import { createSelector } from 'reselect';
+
+export function throttleSelector(selector, throttleFunc) {
+  const asyncSelector = createAsyncSelector({
+    async: val => new Promise(res => res(val)),
+    throttle: throttleFunc,
+  }, [selector]);
+ 
+  return createSelector(
+    [asyncSelector, selector],
+    (resp, val) => {
+      return resp.isResolved 
+       ? resp.value 
+       : (resp.previous || val);
+    }
+  );
+}
+```
