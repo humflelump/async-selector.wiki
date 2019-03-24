@@ -112,7 +112,7 @@ const params = {
 }
 ```
 You will need to have the "RERENDER_APP" action handled in your reducer. How you choose to handle it is up to you, but it is important a reference to a new state is returned so everything is correctly re-rendered. Here is an example of you might handle it.
-```
+```js
 import { combineReducers, createStore } from 'redux'
 
 const rootReducer = combineReducers({
@@ -128,6 +128,38 @@ const rootReducer = combineReducers({
 
 export const store = createStore(rootReducer);
 ```
+Duplicating the logic for dispatching a re-render event for onResolve and onReject is not ideal. For this reason, it is recommended you make an async-selector wrapper containing any logic you want all or most of your instances to share. For example, it could look like this.
+
+```js
+import createAsyncSelector from 'async-selector';
+import { store } from './store'
+
+// You could optionally throttle re-render events here.
+function rerender(data, id='n/a') {
+  store.dispatch({
+    type: 'RERENDER_APP',
+    key: id,
+    value: data,
+  });
+}
+
+function showErrorMessage(error) {
+  store.dispatch({
+    type: 'ADD_ERROR_POPUP',
+    message: String(error),
+  });
+}
+
+export function createCustomAsyncSelector(params, ...selectors) {
+  return createAsyncSelector({
+    sync: () => null,
+    onResolve: result => rerender(result, params.id),
+    onReject: error => showErrorMessage(error),
+    ...params,
+  }, ...selectors);
+}
+```
+
 
 ### Chaining async calls
 A very powerful feature of using selectors for async calls is the ability to elegantly create a dependency graph just like you would with normal selectors. The only issue is that the selector another selector is dependent on may be in the "isWaiting" state and the value is useless. This is where the "shouldUseAsync" function is useful. With it, you can make the selector not make async calls unless the inputs are valid.
