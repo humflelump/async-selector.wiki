@@ -180,16 +180,26 @@ A very powerful feature of using selectors for async calls is the ability to ele
 const employees = createAsyncSelector(params, [getSearchText]);
 
 const params2 = {
-  sync: (employees) => [],
-  async: getAgesForEmployees,
+  async: employees => getAgesForEmployees(employees.value),
   onResolve: (ages, employees) => store.dispatch(triggerRerender()),
-  onReject: (error, employees) => console.log(error),
-  onCancel: (promise, employees) => console.log(promise),
   shouldUseAsync: (employees) => employees.isResolved === true,
 }
 const employeeAges = createAsyncSelector(params2, [employees]);
 console.log('Ages:', employeeAges(store.getState()))
 ```
+### Throttling queries
+Often, you don't want to send queries too frequently. For example, if the user is typing into a textfield, you might only want to send a query after the user finished, so as to not spam the API. To solve this, you can use the "throttle" parameter.
+
+```js
+import { debounce } from 'lodash';
+
+const params = {
+  sync: (searchText) => [],
+  async: getEmployees,
+  throttle: f => debounce(f, 250),
+}
+```
+Internally, a debounced version of the selector is generated and it is (recursively) called every time the selector is called (if the inputs were changed).
 
 ### Handling stateful APIs
 Generally, a basic assumption of a selector is the function is pure - the inputs fully determine the output. Unfortunately, that is an assumption can't always be made when querying a database. For example, you might have a button that allows the user to refresh the data if the user is worried the data was changed. Fortunately, this isn't actually a big issue thanks to the "forceUpdate" parameter!
@@ -201,20 +211,6 @@ function buttonClicked() {
 ```
 
 The selector will be called as if the inputs changed thus automatically creating a new promise. With this technique, an async selector could simply be treated like a memoized function and state variable combo.
-
-### Throttling queries
-Often, you don't want to send queries too frequently. For example, if the user is typing into a textfield, you might only want to send a query after the user finished, so as to not spam the API. To solve this, you can use the "throttle" parameter.
-
-```js
-import _ from 'underscore';
-
-const params = {
-  sync: (searchText) => [],
-  async: getEmployees,
-  throttle: f => _.debounce(f, 250),
-}
-```
-Internally, a debounced version of the selector is generated and it is (recursively) called every time the selector is called (if the inputs were changed).
 
 ### Avoiding over-rendering
 A useful feature of using an async selector is that every time a new set of inputs are used, it immediately returns a default value. This avoids the dangerous bug of having data show up that looks correct while the promise is waiting to be resolved. However, in some cases flipping between a default value and a resolved value is undesirable. For example, if the user is typing and the search suggestions are constantly appearing and disappearing, it could be jarring. The simple solution is to use ".previous" instead ".value". "previous" is initially undefined, but otherwise it is the result of the most recent promise resolution.
