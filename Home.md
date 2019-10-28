@@ -19,7 +19,8 @@ On that note, here are some concrete examples of problems async-selector solves:
 - **Avoids over-use of component lifecycle methods.** Ideally, React components are just functions of props and don't contain any logic other that needed for rendering the UI. Initializing data fetches onComponentDidMount is a brittle anti-pattern than can avoided with async selectors.
 - **Allows seamless movement of code from the client to the server.** If, for example, you need to move an algorithm off the client because it is too computationally expensive, all you have to do is swap the reselect selector with an async selector. No far-reaching changes are necessary.
 
-# Introducing async-selector-kit :fire: 
+# Introducing async-selector-kit!
+Check out `[async-selector-kit](https://www.npmjs.com/package/async-selector-kit)`. Its build on top of async-selector and is designed to be more opinionated, easier to use, and provide better typescript support.
 
 # Example Usage
 Here is a basic usage example:
